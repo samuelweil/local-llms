@@ -1,0 +1,25 @@
+services:
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:35cba2f63341a3f046c79fa154c3bd3926fe4a4ca6535afd1835f69b34dcf825
+    command: [
+      "--model", "/models/Qwen3-Coder-30B-A3B-Instruct-Q3_K_S.gguf",
+      "--hf-repo", "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+      "--hf-file", "Qwen3-Coder-30B-A3B-Instruct-Q3_K_S.gguf",
+      "--ctx-size", "65536",
+      "--n-gpu-layers", "all",
+      "--device", "CUDA0"
+    ]
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      - ~/models:/models
+    ports:
+      - "8000:8080"
