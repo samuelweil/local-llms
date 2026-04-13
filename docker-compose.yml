@@ -1,13 +1,14 @@
 services:
   llm:
     image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:35cba2f63341a3f046c79fa154c3bd3926fe4a4ca6535afd1835f69b34dcf825
+    container_name: llama
     command: [
       "--model", "/models/Qwen3-Coder-30B-A3B-Instruct-Q4_K_S.gguf",
       "--alias", "qwen3",
       "--temperature", "1.0","--top-p", "0.95", "--top-k", "40",
       "--hf-repo", "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
       "--hf-file", "Qwen3-Coder-30B-A3B-Instruct-Q4_K_S.gguf",
-      #"--ctx-size", "65536",
+      "--ctx-size", "64000",
       "--n-gpu-layers", "all",
       "--device", "CUDA0"
     ]
@@ -25,3 +26,10 @@ services:
       - ~/models:/models
     ports:
       - "8080:8080"
+    networks:
+      - ai
+networks:
+  ai:
+    driver: bridge
+    attachable: true
+    name: local_ai
